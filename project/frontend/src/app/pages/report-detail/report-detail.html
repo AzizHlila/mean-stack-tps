@@ -1,0 +1,89 @@
+<a class="btn btn-link px-0 mb-2" routerLink="/reports">&larr; Retour aux rapports</a>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (message()) {
+  <div class="alert alert-success">{{ message() }}</div>
+}
+
+@if (report(); as r) {
+  <div class="row g-3">
+    <!-- Rapport + commentaires -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2 mb-2">
+            <span class="badge" [class]="severityBadges[r.severity]">{{ severityLabels[r.severity] }}</span>
+            <span class="badge" [class]="statusBadges[r.status]">{{ statusLabels[r.status] }}</span>
+            <span class="badge text-bg-light border">{{ r.category }}</span>
+          </div>
+          <h1 class="h4">{{ r.title }}</h1>
+          @if (r.target) {
+            <div class="font-monospace small text-muted mb-3">{{ r.target }}</div>
+          }
+          <p class="description">{{ r.description }}</p>
+          <div class="small text-muted">
+            Signalé par <strong>{{ r.reporter.name }}</strong> le {{ r.createdAt | date: 'dd/MM/yyyy à HH:mm' }}
+          </div>
+        </div>
+        @if (canEdit()) {
+          <div class="card-footer bg-white">
+            <a class="btn btn-sm btn-outline-primary" [routerLink]="['/reports', r.id, 'edit']">Modifier</a>
+          </div>
+        }
+      </div>
+
+      <h2 class="h5">Commentaires ({{ r.comments?.length ?? 0 }})</h2>
+      @for (c of r.comments; track c.id) {
+        <div class="card card-body shadow-sm mb-2">
+          <div class="small text-muted mb-1">
+            <strong class="text-body">{{ c.author.name }}</strong>
+            @if (c.author.role === 'admin') { <span class="badge text-bg-warning ms-1">admin</span> }
+            · {{ c.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          </div>
+          <div class="description">{{ c.text }}</div>
+        </div>
+      } @empty {
+        <p class="text-muted">Aucun commentaire.</p>
+      }
+
+      <form class="mt-3" (ngSubmit)="addComment()">
+        <textarea class="form-control mb-2" rows="3" name="comment" placeholder="Ajouter un commentaire…"
+                  [(ngModel)]="commentText"></textarea>
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="sending() || !commentText.trim()">
+          Commenter
+        </button>
+      </form>
+    </div>
+
+    <!-- Informations + panneau admin -->
+    <div class="col-lg-4">
+      <div class="card card-body shadow-sm mb-3">
+        <dl class="mb-0">
+          <dt>Rapporteur</dt>
+          <dd>{{ r.reporter.name }} <span class="text-muted small">({{ r.reporter.team }})</span></dd>
+          <dt>Assigné à</dt>
+          <dd class="mb-0">{{ r.assignee?.name ?? 'Personne' }}</dd>
+        </dl>
+      </div>
+
+      @if (auth.isAdmin()) {
+        <div class="card card-body shadow-sm border-warning">
+          <h2 class="h6">Triage (admin)</h2>
+          <label for="status" class="form-label small mb-1">Statut</label>
+          <select id="status" class="form-select mb-2" name="status" [(ngModel)]="newStatus">
+            @for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+          </select>
+          <label for="assignee" class="form-label small mb-1">Assigner à</label>
+          <select id="assignee" class="form-select mb-3" name="assignee" [(ngModel)]="newAssignee">
+            <option value="">Personne</option>
+            @for (m of members(); track m.id) { <option [value]="m.id">{{ m.name }} — {{ m.team }}</option> }
+          </select>
+          <button type="button" class="btn btn-warning mb-2" (click)="saveTriage()">Mettre à jour</button>
+          <button type="button" class="btn btn-outline-danger" (click)="remove()">Supprimer le rapport</button>
+        </div>
+      }
+    </div>
+  </div>
+}

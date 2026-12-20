@@ -1,0 +1,4 @@
+/* garde les retours à la ligne saisis par l'utilisateur */
+.description {
+  white-space: pre-wrap;
+}

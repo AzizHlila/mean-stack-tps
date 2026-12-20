@@ -1,0 +1,41 @@
+@api = http://localhost:3000/api/users
+# Remplacer par un id réel renvoyé par GET {{api}}
+@id = 000000000000000000000000
+
+### Lister (5 utilisateurs, avec id, sans password)
+GET {{api}}
+
+### Lire un utilisateur
+GET {{api}}/{{id}}
+
+### Identifiant mal formé (400)
+GET {{api}}/123
+
+### Ajouter (201)
+POST {{api}}
+Content-Type: application/json
+
+{ "name": "Nour Hamdi", "email": "NOUR@example.com",
+  "password": "Passw0rd!", "title": "Stagiaire" }
+
+### Même email (409)
+POST {{api}}
+Content-Type: application/json
+
+{ "name": "Nour Hamdi", "email": "nour@example.com",
+  "password": "Passw0rd!" }
+
+### Sans password (400)
+POST {{api}}
+Content-Type: application/json
+
+{ "name": "Sans Mot De Passe", "email": "sans@example.com" }
+
+### Modifier
+PUT {{api}}/{{id}}
+Content-Type: application/json
+
+{ "title": "Développeuse senior" }
+
+### Supprimer
+DELETE {{api}}/{{id}}

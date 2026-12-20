@@ -1,0 +1,35 @@
+@base = http://localhost:3000/api
+
+### Sans token (401 Token manquant)
+GET {{base}}/users
+
+### Connexion, mauvais mot de passe (401)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "aziz@example.com", "password": "mauvais" }
+
+### Tentative d'injection NoSQL (400)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": { "$ne": null }, "password": { "$ne": null } }
+
+### Connexion, bons identifiants (200 + token)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "aziz@example.com", "password": "Passw0rd!" }
+
+### Avec le token (200, 5 utilisateurs)
+GET {{base}}/users
+Authorization: Bearer {{login.response.body.token}}
+
+### Utilisateur du token
+GET {{base}}/auth/me
+Authorization: Bearer {{login.response.body.token}}
+
+### Token modifié (401 Token invalide ou expiré)
+GET {{base}}/users
+Authorization: Bearer abc.def.ghi

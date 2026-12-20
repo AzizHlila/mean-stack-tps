@@ -1,0 +1,24 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Membres ({{ users().length }})</h1>
+  @if (auth.isAdmin()) {
+    <a class="btn btn-primary" routerLink="/users/new">+ Ajouter</a>
+  }
+</div>
+
+<div class="card card-body shadow-sm mb-3">
+  <label for="search" class="text-muted small">Rechercher</label>
+  <input id="search" class="form-control" placeholder="ex. Leila"
+         [value]="search()" (input)="onSearch($event)">
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+} @else {
+  <app-user-table [users]="filtered()" [canDelete]="auth.isAdmin()" [currentUserId]="auth.currentUser()?.id ?? null" (remove)="onRemove($event)" />
+}

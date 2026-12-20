@@ -1,0 +1,49 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/reports">Vuln<span class="text-danger">Track</span></a>
+
+    @if (auth.isLoggedIn()) {
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#menu"
+        aria-controls="menu"
+        aria-label="Menu"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/reports" routerLinkActive="active">
+              Rapports
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">
+              Membres
+            </a>
+          </li>
+        </ul>
+
+        <div class="user-chip me-3" [class.is-admin]="auth.isAdmin()">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <div class="user-info">
+            <span class="user-name">{{ auth.currentUser()?.name }}</span>
+            <span class="role-pill">{{ auth.isAdmin() ? 'Administrateur' : 'Membre' }}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline-light btn-sm"
+          (click)="auth.logout()"
+        >
+          Déconnexion
+        </button>
+      </div>
+    }
+  </div>
+</nav>

@@ -1,0 +1,53 @@
+<h1 class="h3 mb-3">{{ id() ? 'Modifier le rapport' : 'Signaler une faille' }}</h1>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+<form class="card card-body shadow-sm form-card" [formGroup]="form" (ngSubmit)="save()">
+  <div class="mb-3">
+    <label for="title" class="form-label">Titre</label>
+    <input id="title" class="form-control" formControlName="title"
+           placeholder="ex. Injection SQL sur /login"
+           [class.is-invalid]="form.controls.title.touched && form.controls.title.invalid">
+    <div class="invalid-feedback">Titre obligatoire (3 à 150 caractères).</div>
+  </div>
+
+  <div class="mb-3">
+    <label for="target" class="form-label">Cible <small class="text-muted">(URL, IP, application…)</small></label>
+    <input id="target" class="form-control font-monospace" formControlName="target"
+           placeholder="https://corp.local/login">
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label for="severity" class="form-label">Sévérité</label>
+      <select id="severity" class="form-select" formControlName="severity">
+        @for (s of severities; track s) {
+          <option [value]="s">{{ severityLabels[s] }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label for="category" class="form-label">Catégorie</label>
+      <select id="category" class="form-select" formControlName="category">
+        @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label for="description" class="form-label">Description et étapes de reproduction</label>
+    <textarea id="description" rows="8" class="form-control" formControlName="description"
+              placeholder="1. Aller sur…&#10;2. Saisir…&#10;Résultat attendu / obtenu…"
+              [class.is-invalid]="form.controls.description.touched && form.controls.description.invalid"></textarea>
+    <div class="invalid-feedback">La description est obligatoire.</div>
+  </div>
+
+  <div>
+    <button type="submit" class="btn btn-danger me-2" [disabled]="saving()">
+      {{ id() ? 'Enregistrer' : 'Envoyer le rapport' }}
+    </button>
+    <a class="btn btn-outline-secondary" [routerLink]="id() ? ['/reports', id()] : ['/reports']">Annuler</a>
+  </div>
+</form>

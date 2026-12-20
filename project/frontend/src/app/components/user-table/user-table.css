@@ -1,0 +1,19 @@
+/* Rôle : même style que l'étiquette de la barre de navigation */
+.role-pill {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  border: 1px solid #ced4da;
+  background: #f1f3f5;
+  color: #495057;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.role-pill.is-admin {
+  border-color: rgba(220, 53, 69, 0.45);
+  background: rgba(220, 53, 69, 0.1);
+  color: #b02a37;
+}

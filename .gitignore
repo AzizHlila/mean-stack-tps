@@ -1,0 +1,20 @@
+# Dépendances
+node_modules/
+
+# Secrets (garder seulement les .env.example)
+.env
+.env.*
+!.env.example
+
+# Build et caches Angular
+dist/
+out-tsc/
+.angular/
+
+# Supports de cours (PDF)
+*.pdf
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/

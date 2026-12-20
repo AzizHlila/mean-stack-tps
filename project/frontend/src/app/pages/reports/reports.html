@@ -1,0 +1,109 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Rapports de vulnérabilités</h1>
+    <div class="text-muted small">
+      @if (auth.isAdmin()) { Tous les rapports de l’entreprise }
+      @else { Vos rapports et ceux qui vous sont assignés }
+    </div>
+  </div>
+  <a class="btn btn-danger" routerLink="/reports/new">+ Signaler une faille</a>
+</div>
+
+@if (stats(); as s) {
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="card card-body shadow-sm">
+        <div class="text-muted small">Total</div>
+        <div class="fs-3 fw-bold">{{ s.total }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body shadow-sm border-start border-primary border-4">
+        <div class="text-muted small">Ouverts</div>
+        <div class="fs-3 fw-bold">{{ s.byStatus.open }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body shadow-sm border-start border-warning border-4">
+        <div class="text-muted small">En cours</div>
+        <div class="fs-3 fw-bold">{{ s.byStatus.in_progress }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body shadow-sm border-start border-danger border-4">
+        <div class="text-muted small">Critiques</div>
+        <div class="fs-3 fw-bold">{{ s.bySeverity.critical }}</div>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="card card-body shadow-sm mb-3">
+  <div class="row g-2">
+    <div class="col-md-6">
+      <label for="search" class="form-label small text-muted mb-1">Rechercher (titre ou cible)</label>
+      <input id="search" class="form-control" placeholder="ex. XSS, 192.168…"
+             [value]="search()" (input)="search.set(value($event))">
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="status" class="form-label small text-muted mb-1">Statut</label>
+      <select id="status" class="form-select" (change)="status.set(value($event))">
+        <option value="">Tous</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="severity" class="form-label small text-muted mb-1">Sévérité</label>
+      <select id="severity" class="form-select" (change)="severity.set(value($event))">
+        <option value="">Toutes</option>
+        @for (s of severities; track s) { <option [value]="s">{{ severityLabels[s] }}</option> }
+      </select>
+    </div>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+} @else {
+  <div class="table-responsive shadow-sm bg-white rounded">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Sévérité</th>
+          <th>Titre</th>
+          <th>Catégorie</th>
+          <th>Statut</th>
+          <th>Rapporteur</th>
+          <th>Assigné à</th>
+          <th class="text-end">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of filtered(); track r.id) {
+          <tr class="clickable" [routerLink]="['/reports', r.id]">
+            <td><span class="badge" [class]="severityBadges[r.severity]">{{ severityLabels[r.severity] }}</span></td>
+            <td>
+              <div class="fw-semibold">{{ r.title }}</div>
+              @if (r.target) { <div class="small text-muted font-monospace">{{ r.target }}</div> }
+            </td>
+            <td>{{ r.category }}</td>
+            <td><span class="badge" [class]="statusBadges[r.status]">{{ statusLabels[r.status] }}</span></td>
+            <td>{{ r.reporter.name }}</td>
+            <td>{{ r.assignee?.name ?? '—' }}</td>
+            <td class="text-end small text-muted">{{ r.createdAt | date: 'dd/MM/yyyy' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="text-center text-muted py-4">Aucun rapport</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

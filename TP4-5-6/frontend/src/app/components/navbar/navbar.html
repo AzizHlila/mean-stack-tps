@@ -1,0 +1,29 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/dashboard">Gestion des utilisateurs</a>
+
+    @if (auth.isLoggedIn()) {
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNav" aria-controls="mainNav"
+              aria-expanded="false" aria-label="Menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard"
+               routerLinkActive="active">Tableau de bord</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/users/new"
+               routerLinkActive="active">Ajouter</a>
+          </li>
+        </ul>
+        <span class="navbar-text me-3">{{ auth.currentUser()?.name }}</span>
+        <button type="button" class="btn btn-outline-light btn-sm"
+                (click)="auth.logout()">Déconnexion</button>
+      </div>
+    }
+  </div>
+</nav>

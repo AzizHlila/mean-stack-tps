@@ -1,0 +1,32 @@
+@api = http://localhost:3000/api/users
+
+### Lister
+GET {{api}}
+
+### Lire un utilisateur
+GET {{api}}/1
+
+### Lire un utilisateur inexistant (404)
+GET {{api}}/99
+
+### Ajouter
+POST {{api}}
+Content-Type: application/json
+
+{ "name": "Youssef Gharbi", "email": "youssef@example.com",
+  "password": "Passw0rd!", "title": "Designer UI/UX" }
+
+### Ajouter sans password (400)
+POST {{api}}
+Content-Type: application/json
+
+{ "name": "Youssef Gharbi", "email": "youssef@example.com" }
+
+### Modifier
+PUT {{api}}/3
+Content-Type: application/json
+
+{ "title": "Designer senior" }
+
+### Supprimer
+DELETE {{api}}/3

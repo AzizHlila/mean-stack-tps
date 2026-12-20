@@ -1,0 +1,155 @@
+### Comptes du seed :
+###   admin  : hlilaaziz@gmail.com / 123456
+###   membre : mehdi@example.com / Passw0rd!
+### Remplacez ADMIN_TOKEN / MEMBER_TOKEN / USER_ID / REPORT_ID par de vraies valeurs.
+
+@api = http://localhost:3000/api
+
+############################## AUTH ##############################
+
+### 1. Sans token — 401
+GET {{api}}/reports
+
+### 2. Mauvais mot de passe — 401
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "mehdi@example.com", "password": "faux" }
+
+### 3. Tentative d'injection NoSQL — 400
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": { "$ne": null }, "password": "x" }
+
+### 4. Connexion admin — 200 + token
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "hlilaaziz@gmail.com", "password": "123456" }
+
+### 5. Connexion membre — 200 + token
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "mehdi@example.com", "password": "Passw0rd!" }
+
+### 6. Token invalide — 401
+GET {{api}}/reports
+Authorization: Bearer abc.def.ghi
+
+############################## RAPPORTS ##############################
+
+### 7. Liste (admin : tous ; membre : les siens + assignés) — 200
+GET {{api}}/reports
+Authorization: Bearer MEMBER_TOKEN
+
+### 8. Filtres statut / sévérité / recherche — 200
+GET {{api}}/reports?status=open&severity=high&search=xss
+Authorization: Bearer ADMIN_TOKEN
+
+### 9. Statistiques — 200 { total, byStatus, bySeverity }
+GET {{api}}/reports/stats
+Authorization: Bearer ADMIN_TOKEN
+
+### 10. Créer un rapport (tout membre) — 201, status forcé à "open"
+POST {{api}}/reports
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{
+  "title": "IDOR sur /api/invoices/:id",
+  "description": "En changeant l'id on lit les factures des autres membres.",
+  "severity": "high",
+  "category": "Web",
+  "target": "https://shop.corp.local",
+  "status": "fixed"
+}
+
+### 11. Rapport invalide (titre manquant, sévérité inconnue) — 400
+POST {{api}}/reports
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "description": "x", "severity": "apocalyptic" }
+
+### 12. Détail d'un rapport — 200 (404 si non visible par ce membre)
+GET {{api}}/reports/REPORT_ID
+Authorization: Bearer MEMBER_TOKEN
+
+### 13. Identifiant mal formé — 400
+GET {{api}}/reports/123
+Authorization: Bearer MEMBER_TOKEN
+
+### 14. Membre qui tente de changer le statut — 403
+PUT {{api}}/reports/REPORT_ID
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "status": "fixed" }
+
+### 15. Admin : assigner + passer en "fixed" — 200
+PUT {{api}}/reports/REPORT_ID
+Content-Type: application/json
+Authorization: Bearer ADMIN_TOKEN
+
+{ "status": "fixed", "assignee": "USER_ID" }
+
+### 16. Commenter — 201
+POST {{api}}/reports/REPORT_ID/comments
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "text": "Preuve de concept ajoutée." }
+
+### 17. Supprimer en tant que membre — 403
+DELETE {{api}}/reports/REPORT_ID
+Authorization: Bearer MEMBER_TOKEN
+
+### 18. Supprimer en tant qu'admin — 204
+DELETE {{api}}/reports/REPORT_ID
+Authorization: Bearer ADMIN_TOKEN
+
+############################## MEMBRES ##############################
+
+### 19. Liste des membres — 200
+GET {{api}}/users?search=sa&team=Direction
+Authorization: Bearer MEMBER_TOKEN
+
+### 20. Membre qui crée un compte — 403 (admin uniquement)
+POST {{api}}/users
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "name": "Hacker", "email": "h@example.com", "password": "Passw0rd!", "role": "admin" }
+
+### 21. Membre qui se promeut admin — 200 mais role ignoré
+PUT {{api}}/users/USER_ID
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "role": "admin", "title": "Membre motivé" }
+
+### 22. Membre qui modifie un autre profil — 403
+PUT {{api}}/users/USER_ID
+Content-Type: application/json
+Authorization: Bearer MEMBER_TOKEN
+
+{ "password": "pwned123" }
+
+### 23. Admin ajoute un membre — 201
+POST {{api}}/users
+Content-Type: application/json
+Authorization: Bearer ADMIN_TOKEN
+
+{
+  "name": "Nour Hamdi", "email": "nour@example.com", "password": "Passw0rd!",
+  "title": "Membre", "team": "Pentest"
+}
+
+### 24. Email déjà utilisé — 409
+POST {{api}}/users
+Content-Type: application/json
+Authorization: Bearer ADMIN_TOKEN
+
+{ "name": "Nour Bis", "email": "nour@example.com", "password": "Passw0rd!" }
